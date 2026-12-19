@@ -45,6 +45,11 @@ export const SHOW_SHEET_FILTERS = false;
  */
 export const SHOW_ELIGIBLE_TOGGLE = false;
 
+/** True when any optional filter control is switched on; the divider and panel render only then. */
+export function hasOptionalFilters(flags: { sheet: boolean; eligible: boolean }): boolean {
+  return flags.sheet || flags.eligible;
+}
+
 /** Shown as selected before the user picks one; the backend's own order is used until then. */
 const DEFAULT_SORT: CatalogueSort = "value_asc";
 
@@ -364,7 +369,7 @@ export function RewardsCatalogue({ initialPartner }: RewardsCatalogueProps) {
           })}
         </div>
 
-        {(SHOW_SHEET_FILTERS || SHOW_ELIGIBLE_TOGGLE) && (
+        {hasOptionalFilters({ sheet: SHOW_SHEET_FILTERS, eligible: SHOW_ELIGIBLE_TOGGLE }) && (
           <div className="mt-5 border-t border-line pt-4 pb-2 md:mt-6 md:pt-5">
             {SHOW_ELIGIBLE_TOGGLE && (
               <Switch

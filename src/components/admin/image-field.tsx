@@ -55,7 +55,9 @@ export function ImageField({ label, value, onChange, error, hint, id, upload = u
   }, [busy]);
 
   const linkError = mode === "link" ? validateImageLink(link) : undefined;
-  const shown = busy || mode === "upload" ? (local?.src ?? value) : link.trim() && !linkError ? link.trim() : "";
+  const candidate = busy || mode === "upload" ? (local?.src ?? value) : link.trim() && !linkError ? link.trim() : "";
+  // Only web links, same-site paths and the browser's own blob previews may reach the <img>; anything else (javascript:, data:) is dropped.
+  const shown = /^(https?:\/\/|blob:|\/(?!\/))/i.test(candidate) ? candidate : "";
 
   const pick = async (file: File | null | undefined) => {
     if (!file) return;
