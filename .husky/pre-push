@@ -1,0 +1,23 @@
+# The same gates .github/workflows/ci.yml runs, in the same order:
+# typecheck -> lint -> full test suite (Delivery Rule 6 test gate, 100% must
+# pass) -> build -> first-load JS budgets. They live in .githooks/verified-push.sh.
+#
+# WHY THIS ORDER: fastest-failing first. A type error dies in ~1s instead of
+# after the build.
+#
+# WHY IT MIRRORS CI EXACTLY: so CI never tells you something your laptop could
+# have. If you change the gates, change them in ci.yml too — and the other
+# way round.
+#
+# RUN THEM BEFORE PUSHING: `pnpm prepush`, then `git push origin <branch>`.
+# git opens the GitHub connection before this hook runs, and minutes of gates
+# on an idle connection get it dropped. After `prepush` passes, this hook sees
+# the same tree is already verified and skips; any other tree runs the full
+# gates here as before.
+#
+# NOT RUN HERE: coverage on changed lines and the Playwright E2E smoke. They
+# need origin/main and a running server, so they stay CI-only.
+#
+# THIS IS A CONVENIENCE, NOT AN ENFORCEMENT MECHANISM. `git push --no-verify`
+# skips it entirely. Branch protection on main is the only real gate.
+.githooks/verified-push.sh hook

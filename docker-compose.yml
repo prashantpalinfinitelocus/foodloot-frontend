@@ -1,0 +1,22 @@
+# Food Loot frontend. Joins the backend's compose network so it reaches the API by container name.
+name: foodloot-web
+services:
+  web:
+    container_name: foodloot-web
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:8121}
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: ${API_BASE_URL:-http://foodloot-api:8080/backend/api/v1}
+      # The test server has no TLS; browsers drop Secure cookies on http.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "${WEB_PORT:-8121}:3000"
+    networks:
+      - backend
+networks:
+  backend:
+    name: ${BACKEND_NETWORK:-food-loot-be_default}
+    external: true

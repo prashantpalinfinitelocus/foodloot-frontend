@@ -1,0 +1,67 @@
+{
+  "name": "foodloot-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix --max-warnings=0",
+    "typecheck": "node scripts/fresh-route-types.mjs && tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:cov": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "check:budgets": "node scripts/check-budgets.mjs",
+    "prepare": "husky",
+    "prepush": "bash .githooks/verified-push.sh run",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test:run && pnpm build && pnpm check:budgets",
+    "check": "pnpm verify"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,mjs,js}": "eslint --fix --no-warn-ignored --max-warnings=0"
+  },
+  "dependencies": {
+    "axios": "^1.21.1",
+    "clsx": "^2.1.1",
+    "firebase": "^13.5.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "diff-cover": "2.0.5",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "eslint-import-resolver-typescript": "^3.10.1",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "husky": "^9.1.7",
+    "jsdom": "^29.1.1",
+    "lint-staged": "^16.4.0",
+    "msw": "^3.0.8",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wait-on": "^9.5.1"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": ">=12"
+  }
+}

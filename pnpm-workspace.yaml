@@ -1,0 +1,16 @@
+# pnpm settings for this single-package repo (no workspace packages).
+
+# Refuse to install on a Node.js version outside package.json "engines"
+# (Node 24 only), instead of only printing a warning.
+engineStrict: true
+
+# Install scripts we deliberately don't run (firebase's optional postinstall hooks); listing them as false keeps
+# `pnpm install` from failing with ERR_PNPM_IGNORED_BUILDS.
+allowBuilds:
+  "@firebase/util": false
+  protobufjs: false
+
+# Security: transitive dev-tool dependencies pinned to patched releases (pnpm audit).
+overrides:
+  cross-spawn: ">=7.1.1"
+  minimatch: ">=11.0.10"

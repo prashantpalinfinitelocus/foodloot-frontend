@@ -1,0 +1,11 @@
+title = "foodloot-frontend gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake constants used only by unit tests (reviewed)"
+paths = [
+  '''^src/actions/rewards\.actions\.test\.ts$''',
+  '''^src/actions/code\.actions\.test\.ts$''',
+]

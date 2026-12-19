@@ -1,0 +1,13 @@
+# Fast gate: ESLint (with --fix) on STAGED files only. Target ~1-2s.
+#
+# Deliberately NOT running tsc here. TypeScript cannot meaningfully typecheck a
+# subset of files in a project with path aliases and cross-module inference —
+# a per-file tsc is either wrong or as slow as the whole project. Typechecking
+# is the pre-push hook's job.
+#
+# Deliberately NOT running `pnpm test` — in this repo it is `vitest` in WATCH
+# mode and would hang every commit.
+pnpm exec lint-staged
+
+# Delivery Rule 6: tests related to staged files
+.githooks/test-gate.sh pre-commit

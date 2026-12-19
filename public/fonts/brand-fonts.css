@@ -1,0 +1,6 @@
+/* Licensed brand fonts. The font files are not in the repo: drop them next to this file and set
+   NEXT_PUBLIC_BRAND_FONTS=true at build time (see docs/FONTS.md). */
+@font-face { font-family: "TCCC-UnityText"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/TCCC-UnityText-Regular.woff2") format("woff2"); }
+@font-face { font-family: "TCCC-UnityText"; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/TCCC-UnityText-Medium.woff2") format("woff2"); }
+@font-face { font-family: "TCCC-UnityText"; font-weight: 700; font-style: normal; font-display: swap; src: url("/fonts/TCCC-UnityText-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Better With Bold"; font-weight: 700 900; font-style: normal; font-display: swap; src: url("/fonts/BetterWithBold.woff2") format("woff2"); }

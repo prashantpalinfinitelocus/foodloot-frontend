@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@config "../../tailwind.config.mts";
+
+/* Short phones (iPhone SE and the like, 667px tall): Home tightens its spacing so the brand cards clear the bottom
+   nav, as the 852px Figma frames show. Mobile only; desktop keeps its own layout. */
+@custom-variant short (@media (max-width: 767px) and (max-height: 700px));
+/* Very short ones (old 360x640 Androids): one more step. Declared after short so it wins where both apply. */
+@custom-variant xshort (@media (max-width: 767px) and (max-height: 660px));
+/* Tall phones (800px and up): Home scales its card, button and brand cards up instead of only widening the gaps. */
+@custom-variant tall (@media (max-width: 767px) and (min-height: 800px));
+/* Desktop window heights. Home's cards, My wallet, My wins and the win page keep Figma's sizes at every height and scroll
+   under the floating nav and the legal footer, both held at the window's foot. The variants below are for what still
+   tightens in short windows (the gaps between Home's sections, Rewards cards, Reward detail's text, Loot, popups) and
+   for Home in tall ones (1150px+), which centres its content between the header and the nav. */
+/* Desktop windows shorter than the 1193px Win frame (D-13): its buttons move beside the card. */
+@custom-variant dmid (@media (min-width: 768px) and (max-height: 1149px));
+/* Desktop windows too short for the claim screen's ticket with its buttons under it (they need ~1060px). */
+@custom-variant dclaim (@media (min-width: 768px) and (max-height: 1060px));
+@custom-variant dshort (@media (min-width: 768px) and (max-height: 1008px));
+/* Desktop windows shorter than the 988px Reward frame (D-D01) leaves room for: Reward detail tightens. */
+@custom-variant dlow (@media (min-width: 768px) and (max-height: 960px));
+@custom-variant dxshort (@media (min-width: 768px) and (max-height: 880px));
+@custom-variant dxxshort (@media (min-width: 768px) and (max-height: 852px));
+@custom-variant dxxxshort (@media (min-width: 768px) and (max-height: 780px));
+@custom-variant dtiny (@media (min-width: 768px) and (max-height: 740px));
+@custom-variant dtall (@media (min-width: 768px) and (min-height: 1150px));
+/* Narrow desktop windows (tablets held upright): Buy now can't sit beside the floating nav, so it moves above it. */
+@custom-variant dnarrow (@media (min-width: 768px) and (max-width: 879px));
+/* Desktop windows 960px and wider: Rewards shows three card columns (two below, so the cards never get squeezed). */
+@custom-variant dwide (@media (min-width: 960px));
+
+/* Until the licensed "Better With Bold" files are deployed (docs/FONTS.md), headings use Playfair Display: its heaviest
+   weight without the extra letter spacing is the closest match to the design. */
+html:not([data-brand-fonts]) .font-display {
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+@layer base {
+  :root {
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    /* Height of the phones' legal strip where it is held at the foot of the screen (screens without the tab bar). */
+    --legal-strip: calc(11px + var(--safe-bottom));
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  /* iPhones colour the area behind the status bar and the address bar like the page's <body>. */
+  body:has([data-dark-page]) {
+    background: #1b1b1b;
+  }
+
+  /* Phones: no rubber-band pull, which dragged the fixed bottom bar along with the page. */
+  @media (max-width: 767px) {
+    html {
+      overscroll-behavior-y: none;
+    }
+  }
+
+  /* Tailwind 4 gives buttons the default arrow; anything clickable (logos, brand and reward cards, tabs) shows the
+     hand, as links do. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.72);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
