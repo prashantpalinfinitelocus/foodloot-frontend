@@ -30,6 +30,14 @@ export interface ImageFieldProps {
 }
 
 /** A picture field with two ways in: upload a file (through the Next server action) or paste an https link. */
+/** Only web links, same-site paths and the browser's own blob previews may reach the <img>; anything else (javascript:, data:) is dropped. */
+function previewSrc(value: string): string {
+  if (/^https?:\/\//i.test(value)) return value;
+  if (value.startsWith("blob:")) return value;
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  return "";
+}
+
 export function ImageField({ label, value, onChange, error, hint, id, upload = uploadImageAction }: ImageFieldProps) {
   const fallbackId = useId();
   const fieldId = id ?? fallbackId;
@@ -56,8 +64,7 @@ export function ImageField({ label, value, onChange, error, hint, id, upload = u
 
   const linkError = mode === "link" ? validateImageLink(link) : undefined;
   const candidate = busy || mode === "upload" ? (local?.src ?? value) : link.trim() && !linkError ? link.trim() : "";
-  // Only web links, same-site paths and the browser's own blob previews may reach the <img>; anything else (javascript:, data:) is dropped.
-  const shown = /^(https?:\/\/|blob:|\/(?!\/))/i.test(candidate) ? candidate : "";
+  const shown = previewSrc(candidate);
 
   const pick = async (file: File | null | undefined) => {
     if (!file) return;
