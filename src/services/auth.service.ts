@@ -2,7 +2,7 @@ import "server-only";
 
 import { API_ENDPOINTS } from "@/constants/api";
 import { OTP_RESEND_SECONDS } from "@/constants/auth";
-import { backendApi } from "@/lib/api/server-api";
+import { backendApi, internalKey } from "@/lib/api/server-api";
 import type {
   AuthSession,
   MessageDto,
@@ -39,12 +39,12 @@ export async function verifyOtp(mobile: string, otp: string): Promise<AuthSessio
 const REFRESH_GRACE_MS = 30_000;
 const refreshes = new Map<string, Promise<AuthSession>>();
 
-export function refreshSession(refreshToken: string): Promise<AuthSession> {
+export function refreshSession(refreshToken: string, clientIp?: string): Promise<AuthSession> {
   const pending = refreshes.get(refreshToken);
   if (pending) return pending;
 
   const refresh = backendApi
-    .post<SessionDto>(API_ENDPOINTS.auth.refresh, { refresh_token: refreshToken })
+    .post<SessionDto>(API_ENDPOINTS.auth.refresh, { refresh_token: refreshToken }, { headers: { ...internalKey(), ...(clientIp ? { "X-Client-IP": clientIp } : {}) } })
     .then(toSession);
 
   refreshes.set(refreshToken, refresh);

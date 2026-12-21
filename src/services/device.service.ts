@@ -9,5 +9,5 @@ export async function registerDevice(token: string): Promise<void> {
 }
 
 export async function removeDevice(token: string): Promise<void> {
-  await backendApi.request<MessageDto>("DELETE", API_ENDPOINTS.user.devices, { body: { token } });
+  await backendApi.post<MessageDto>(API_ENDPOINTS.user.removeDevice, { token });
 }

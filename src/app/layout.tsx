@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Playfair_Display } from "next/font/google";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 
 import { AssetsProvider } from "@/components/common/assets-provider";
@@ -44,6 +45,7 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const assets = await getAssets();
 
   return (
@@ -57,7 +59,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {/* eslint-disable-next-line @next/next/no-css-tags */}
         {publicEnv.brandFonts && <link rel="stylesheet" href="/fonts/brand-fonts.css" />}
         {/* A plain inline script: it runs before the app does, and next/script would add its own code to every page. */}
-        {analyticsScript && <script id="analytics" dangerouslySetInnerHTML={{ __html: analyticsScript }} />}
+        {analyticsScript && <script id="analytics" nonce={nonce} dangerouslySetInnerHTML={{ __html: analyticsScript }} />}
       </head>
       <body className="flex min-h-full flex-col">
         <WafSafeActions />

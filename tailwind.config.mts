@@ -68,6 +68,7 @@ const config = {
         "screen-push": "screen-push 350ms ease-out backwards",
         // Wallet entrance: long, soft ease-outs so each step glides in rather than snapping.
         "wallet-rise": `wallet-rise 650ms ${easeOutExpo} both`,
+        "wallet-drop": `wallet-drop 650ms ${easeOutExpo} both`,
         "bar-grow": `bar-grow 1400ms ${easeOutExpo} both`,
         "cap-jump": "cap-jump 1100ms linear both",
         "pop-in": `pop-in 550ms ${easeOutExpo} both`,
@@ -156,6 +157,10 @@ const config = {
         },
         "wallet-rise": {
           from: { opacity: "0", transform: "translateY(28px)" },
+          to: { opacity: "1", transform: "none" },
+        },
+        "wallet-drop": {
+          from: { opacity: "0", transform: "translateY(-28px)" },
           to: { opacity: "1", transform: "none" },
         },
         // Grows from 0 to the width set inline.

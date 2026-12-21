@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+
 import { useAppData } from "@/components/common/app-data";
 import { ViewButton } from "@/components/common/app-view";
 import { CopyCodeIcon } from "@/components/icons/loot-icons";
@@ -9,6 +11,7 @@ import { Heading } from "@/components/ui/heading";
 import { COPY_FAILED_MESSAGE, CopyCodeButton, RedeemLink, useTrackCopy } from "@/components/features/rewards/reward-actions";
 import { WinTicketCard } from "@/components/features/rewards/win-ticket-card";
 import { Toast, useToast } from "@/components/ui/toast";
+import { useMoreBelow } from "@/hooks/use-more-below";
 import { cn } from "@/lib/utils/cn";
 import { formatRupees, formatShortDate } from "@/lib/utils/format";
 import { haptic } from "@/lib/utils/haptics";
@@ -36,6 +39,8 @@ export function LootClaimedScreen() {
   const { lootClaim, partnerById } = useAppData();
   const toast = useToast();
   const trackCopy = useTrackCopy("loot_claimed");
+  const codesRef = useRef<HTMLUListElement>(null);
+  const moreCodes = useMoreBelow(codesRef);
 
   if (!lootClaim) {
     return (
@@ -105,13 +110,13 @@ export function LootClaimedScreen() {
             <p className="text-base leading-[1.4] text-brand">Total {formatRupees(lootClaim.total)}</p>
           </div>
           <ul
+            ref={codesRef}
+            // As many codes as the screen has room for, plus half of the next one, which fades out while there is more to
+            // scroll to. At the end, or when they all fit, nothing fades.
             className={cn(
-              "flex max-h-[21rem] flex-col gap-2 overflow-y-auto [mask-image:linear-gradient(to_bottom,#000_85%,transparent)] pb-4",
-              "md:max-h-[451px] md:gap-2.5 dshort:max-h-[331px] dxshort:max-h-[271px] dxxxshort:max-h-[211px]",
-              // Desktop shows six codes, then fades the seventh to hint at the rest (only when there is more).
-              count > 6 ? "md:[mask-image:linear-gradient(to_bottom,#000_calc(100%-66px),transparent)]" : "md:[mask-image:none]",
-              // Shorter windows show fewer rows (4, 3, then 2 and a half) and fade the last one the same way.
-              count > 2 && "dshort:[mask-image:linear-gradient(to_bottom,#000_calc(100%-66px),transparent)]",
+              "flex max-h-[304px] flex-col gap-2 overflow-y-auto short:max-h-[192px]",
+              "md:max-h-[450px] md:gap-2.5 dshort:max-h-[310px] dxshort:max-h-[240px]",
+              moreCodes && "[mask-image:linear-gradient(to_bottom,#000_calc(100%-32px),transparent)]",
             )}
           >
             {lootClaim.rewards.map((reward, index) => (
@@ -136,7 +141,7 @@ export function LootClaimedScreen() {
               </li>
             ))}
           </ul>
-          <p className="-mt-4 text-xs leading-[18px] text-muted md:text-sm md:leading-[21px]">
+          <p className="text-xs leading-[18px] text-muted md:text-sm md:leading-[21px]">
             Valid till {formatShortDate(lootClaim.validTill)} · one reward per order
           </p>
         </section>

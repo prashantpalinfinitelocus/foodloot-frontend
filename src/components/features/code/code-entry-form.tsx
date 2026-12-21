@@ -22,6 +22,7 @@ import type { CodeErrorCode, CodeSubmitResult } from "@/types/code";
 import { CodeMessage } from "./code-message";
 import { DAILY_LIMIT_NOTICE } from "./daily-limit-sheet";
 import { PointsPopped } from "./points-popped";
+import { useIosTapCaret } from "./use-ios-tap-caret";
 
 type Status =
   | { kind: "idle" }
@@ -103,6 +104,7 @@ export function CodeEntryForm({ headingId, guide = false }: CodeEntryFormProps) 
   const { open } = useAppView();
   const onSessionExpired = useSessionExpired();
   const inputRef = useRef<HTMLInputElement>(null);
+  useIosTapCaret(inputRef);
   const attempt = useRef<{ code: string; key: string } | null>(null);
   const messageId = useId();
   const [code, setCode] = useState("");
@@ -297,7 +299,17 @@ export function CodeEntryForm({ headingId, guide = false }: CodeEntryFormProps) 
               aria-invalid={(error !== null && !blocked) || undefined}
               aria-describedby={error || confirming || knownTries === 1 ? messageId : undefined}
               onChange={(event) => {
-                setCode(sanitizeCode(event.target.value));
+                const field = event.target;
+                const typed = field.value;
+                const clean = sanitizeCode(typed);
+                const at = field.selectionStart;
+                setCode(clean);
+                // Cleaning the code (a small letter, a space) makes the browser put the cursor at the end: keep it after
+                // what was just typed, once React has written the clean code back.
+                if (clean !== typed && at !== null) {
+                  const caret = sanitizeCode(typed.slice(0, at)).length;
+                  queueMicrotask(() => field.setSelectionRange(caret, caret));
+                }
                 if (error && !blocked) setStatus({ kind: "idle" });
               }}
               className={cn(

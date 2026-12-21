@@ -31,7 +31,7 @@ export function LoginForm() {
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
       <Field label="Work email" htmlFor="admin-email">
-        <TextInput id="admin-email" name="email" type="email" autoComplete="username" placeholder="you@example.com" required />
+        <TextInput id="admin-email" name="email" type="email" autoComplete="username" placeholder="you@infinitelocus.com" required />
       </Field>
       <Field label="Password" htmlFor="admin-password" error={error}>
         <TextInput id="admin-password" name="password" type="password" autoComplete="current-password" required invalid={Boolean(error)} />

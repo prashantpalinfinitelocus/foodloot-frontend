@@ -47,39 +47,53 @@ export function WalletScreen() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <section
-        aria-labelledby="wallet-heading"
-        className="rounded-b-[28px] bg-charcoal pt-0 pb-6 text-white short:pb-4 md:rounded-b-[32px] md:pt-3 md:pb-10"
+      {/* The band and the tabs stay under the sticky header while the list scrolls. Windows too short to spare the room
+          (a phone held sideways) let them scroll away. The padding hides rows right under the tabs; the negative margin
+          keeps the list where the design has it. */}
+      <div
+        data-testid="wallet-sticky"
+        className="top-[59px] z-20 -mb-3 bg-background pb-3 max-md:[@media(min-height:560px)]:sticky sm:top-[79px] md:[@media(min-height:640px)]:sticky"
       >
-        {/* Desktop: everything centred in the band (title, drums, POINTS underneath). */}
-        <Container width="content" className="md:flex md:flex-col md:items-center">
-          <Heading
-            id="wallet-heading"
-            as="h1"
-            size="sm"
-            className="text-xl leading-6 tracking-[0.045em] text-white md:text-2xl md:leading-[29px]"
-          >
-            My wallet
-          </Heading>
-          {/* Keyed by tab: switching Progress / Claimed replays the roll-up every time. */}
-          <PointsOdometer key={tab} value={balance} animate={tab === "progress"} className="mt-2 md:mt-2.5" />
+        <section
+          aria-labelledby="wallet-heading"
+          className="rounded-b-[28px] bg-charcoal pt-0 pb-6 text-white short:pb-4 md:rounded-b-[32px] md:pt-3 md:pb-10"
+        >
+          {/* Desktop: everything centred in the band (title, drums, POINTS underneath). */}
+          <Container width="content" className="md:flex md:flex-col md:items-center">
+            <Heading
+              id="wallet-heading"
+              as="h1"
+              size="sm"
+              className="text-xl leading-6 tracking-[0.045em] text-white md:text-2xl md:leading-[29px]"
+            >
+              My wallet
+            </Heading>
+            {/* Keyed by tab: switching Progress / Claimed replays the roll-up every time. */}
+            <PointsOdometer key={tab} value={balance} animate={tab === "progress"} className="mt-2 md:mt-2.5" />
+          </Container>
+        </section>
+        <Container width="content" className="pt-[22px] short:pt-4 md:max-w-[1168px] md:pt-12 dtiny:pt-5">
+          <SegmentedControl
+            label="Show"
+            value={tab}
+            onChange={(next) => {
+              if (next !== tab) {
+                haptic("tap");
+                // The tabs stay in reach mid-list: the other tab starts from its top.
+                window.scrollTo({ top: 0 });
+              }
+              setTab(next);
+            }}
+            className="md:mx-auto md:w-[480px] md:gap-[5px] md:rounded-[20px] md:p-[5px] md:[&>button]:h-[50px] md:[&>button]:rounded-[15px] md:[&>button]:text-sm md:[&>button]:tracking-[0.06em]"
+            options={[
+              { value: "progress", label: "Progress" },
+              { value: "claimed", label: "Claimed" },
+            ]}
+          />
         </Container>
-      </section>
+      </div>
 
-      <Container width="content" className="flex-1 pt-[22px] pb-8 short:pt-4 short:pb-4 md:max-w-[1168px] md:pt-12 md:pb-0">
-        <SegmentedControl
-          label="Show"
-          value={tab}
-          onChange={(next) => {
-            if (next !== tab) haptic("tap");
-            setTab(next);
-          }}
-          className="md:mx-auto md:w-[480px] md:gap-[5px] md:rounded-[20px] md:p-[5px] md:[&>button]:h-[50px] md:[&>button]:rounded-[15px] md:[&>button]:text-sm md:[&>button]:tracking-[0.06em]"
-          options={[
-            { value: "progress", label: "Progress" },
-            { value: "claimed", label: "Claimed" },
-          ]}
-        />
+      <Container width="content" className="flex-1 pb-8 short:pb-4 md:max-w-[1168px] md:pb-0">
         {/* Keyed by tab so the entrance plays on every switch; Figma: Dissolve, 250ms, ease-out. */}
         <div key={tab} className="animate-dissolve">
           {tab === "progress" ? <LootPath className="mt-5 short:mt-3 md:mt-[30px]" /> : <ClaimedList />}
@@ -99,7 +113,7 @@ function ClaimedList() {
 
   if (entries.length === 0) {
     return (
-      <div className="mt-5 flex animate-wallet-rise flex-col items-center rounded-2xl bg-surface px-6 py-10 text-center md:mx-auto md:mt-[25px] md:max-w-[720px] md:rounded-[20px]">
+      <div className="mt-5 flex animate-wallet-drop flex-col items-center rounded-2xl bg-surface px-6 py-10 text-center md:mx-auto md:mt-[25px] md:max-w-[720px] md:rounded-[20px]">
         <GiftIcon className="size-10 text-muted" />
         <p className="mt-3 text-base font-semibold text-ink">Nothing claimed yet</p>
         <p className="mt-1 text-xs text-muted">Rewards you claim with your Points show up here.</p>
@@ -118,11 +132,11 @@ function ClaimedList() {
         const partner = win ? partnerById(win.partnerId) : partnerForEntry(item.title, partners);
         const heading = win ? [partner?.name, win.title].filter(Boolean).join(" · ") : item.title;
         return (
-          // Rows rise in from the bottom of the list up, like the Progress path.
+          // Rows drop in from the top of the list down, newest first (the Progress path runs the other way).
           <li
             key={item.id}
-            className="flex animate-wallet-rise items-center gap-3 py-3 md:gap-[15px] md:py-[15px]"
-            style={{ animationDelay: `${(entries.length - 1 - index) * PATH_TIMING.rowStagger}ms` }}
+            className="flex animate-wallet-drop items-center gap-3 py-3 md:gap-[15px] md:py-[15px]"
+            style={{ animationDelay: `${index * PATH_TIMING.rowStagger}ms` }}
           >
             {partner?.logo ? (
               <PartnerLogoImage

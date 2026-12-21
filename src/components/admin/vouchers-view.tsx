@@ -299,7 +299,7 @@ export function VouchersView({ region, regionOptions, cards, uploads, codes, cod
               Add the missing details
             </AdminLinkButton>
           ) : (
-            <a href={siteConfig.url} target="_blank" rel="noreferrer" className="shrink-0 text-base font-medium text-(--a-red) underline">
+            <a href={siteConfig.url} target="_blank" rel="noopener noreferrer" className="shrink-0 text-base font-medium text-(--a-red) underline">
               View on website
             </a>
           )}

@@ -26,6 +26,17 @@ describe("proxy", () => {
     expect(response.headers.getSetCookie()).toEqual([]);
   });
 
+  it("hands the CSP and its nonce to the page render on every way through", async () => {
+    const nonceOf = (r: Response) => r.headers.get("x-middleware-request-x-nonce");
+    const withAccess = await proxy(request({ [SESSION_COOKIES.access]: "access-1" }));
+    const signedOut = await proxy(request({}));
+    for (const response of [withAccess, signedOut]) {
+      expect(nonceOf(response)).toBeTruthy();
+      expect(response.headers.get("x-middleware-request-content-security-policy")).toContain(`'nonce-${nonceOf(response)}'`);
+      expect(response.headers.get("content-security-policy")).toContain(`'nonce-${nonceOf(response)}'`);
+    }
+  });
+
   it("lets a signed-out visitor through to the landing page", async () => {
     const response = await proxy(request({}));
     expect(response.headers.getSetCookie()).toEqual([]);
@@ -136,6 +147,20 @@ describe("proxy", () => {
         expect(response.headers.get("x-middleware-rewrite")).toBeNull();
       },
     );
+
+    it.each(["/.env", "/package.json", "/foo.txt", "/admin/nope", "/.git/HEAD", "/backup.sql", "/%2eenv"])(
+      "answers %s with a bare 404, no page rendered",
+      async (path) => {
+        const response = await proxy(request({}, path));
+        expect(response.status).toBe(404);
+        expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+        expect(await response.text()).toBe("");
+      },
+    );
+
+    it.each(["/.well-known/security.txt", "/firebase-messaging-sw.js", "/admin/vouchers/check/b1"])("serves %s", async (path) => {
+      expect((await proxy(request({}, path))).status).toBe(200);
+    });
 
     it("keeps the refreshed session cookies on a missing page", async () => {
       server.use(

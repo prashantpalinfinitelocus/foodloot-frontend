@@ -32,7 +32,7 @@ export async function createVoucherFeed(input: FeedInput): Promise<VoucherFeed> 
 }
 
 export async function deleteVoucherFeed(id: string): Promise<void> {
-  await adminApi.delete(ADMIN_API.feed(id));
+  await adminApi.post(ADMIN_API.feedDelete(id));
 }
 
 /** "Check now": pulls new vouchers from the feed immediately. */

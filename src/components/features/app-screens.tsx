@@ -23,6 +23,7 @@ import { RewardsTierScreen } from "@/components/features/rewards/rewards-tier-sc
 import { WinDetail } from "@/components/features/rewards/win-detail";
 import { WalletScreen } from "@/components/features/wallet/wallet-screen";
 import { siteConfig } from "@/config/site";
+import { useSettleAfterKeyboard } from "@/hooks/use-settle-after-keyboard";
 import { cn } from "@/lib/utils/cn";
 import { VIEWS, type AppView } from "@/constants/views";
 
@@ -30,6 +31,8 @@ export function AppScreens() {
   const { view, id } = useAppView();
   const mainRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
+  // Every screen with a field: Rewards search, Enter unique code, Profile.
+  useSettleAfterKeyboard(true, "page");
 
   // Before any effect that reports the screen: analytics reads the title of the page from here.
   useLayoutEffect(() => {

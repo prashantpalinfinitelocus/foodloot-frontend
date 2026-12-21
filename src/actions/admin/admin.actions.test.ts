@@ -85,7 +85,7 @@ describe("pictures, partners and deletes", () => {
 
   it("deleteRewardAction maps a 409 to CONFLICT with the backend's message, and forces on request", async () => {
     server.use(
-      http.delete(`${BACKEND_TEST_URL}/admin/rewards/r1`, ({ request }) =>
+      http.post(`${BACKEND_TEST_URL}/admin/rewards/r1/delete`, ({ request }) =>
         new URL(request.url).searchParams.get("force") === "true"
           ? HttpResponse.json({ success: true, data: null })
           : HttpResponse.json({ success: false, error: { code: "REWARD_IN_USE", message: "12 users have claimed this reward." } }, { status: 409 }),
@@ -96,7 +96,7 @@ describe("pictures, partners and deletes", () => {
   });
 
   it("deleteBatchAction shows the refusal for a published batch", async () => {
-    server.use(http.delete(`${BACKEND_TEST_URL}/admin/coupon-batches/b1`, () => HttpResponse.json({ success: false, error: { code: "X", message: "A published upload can't be deleted." } }, { status: 409 })));
+    server.use(http.post(`${BACKEND_TEST_URL}/admin/coupon-batches/b1/delete`, () => HttpResponse.json({ success: false, error: { code: "X", message: "A published upload can't be deleted." } }, { status: 409 })));
     expect(await deleteBatchAction("b1")).toMatchObject({ ok: false, error: { code: "CONFLICT", message: "A published upload can't be deleted." } });
   });
 

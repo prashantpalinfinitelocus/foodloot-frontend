@@ -2,6 +2,9 @@
 // loopback port and puts the base64 decoding proxy (waf-safe-proxy.cjs) on the public port.
 import { spawn } from "node:child_process";
 
+// First, so every server this process creates (the decoding proxy, or Next itself when it runs in-process) refuses
+// methods the site never uses (TRACE...) with 405 instead of a 500.
+import "./method-guard.mjs";
 import { startProxy, waitForPort } from "./waf-safe-proxy.mjs";
 
 if (process.env.WAF_SAFE_PROXY !== "true") {
@@ -9,7 +12,9 @@ if (process.env.WAF_SAFE_PROXY !== "true") {
 } else {
   const publicPort = Number(process.env.PORT || 3000);
   const internalPort = Number(process.env.WAF_SAFE_INTERNAL_PORT || 3001);
-  const child = spawn(process.execPath, ["server.js"], {
+  // The child is a separate process, so it preloads the guard too.
+  const guard = new URL("./method-guard.mjs", import.meta.url).href;
+  const child = spawn(process.execPath, ["--import", guard, "server.js"], {
     stdio: "inherit",
     env: { ...process.env, PORT: String(internalPort), HOSTNAME: "127.0.0.1" },
   });

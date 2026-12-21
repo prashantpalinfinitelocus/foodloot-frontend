@@ -147,13 +147,10 @@ export function createHttpClient<TOptions extends ClientRequestOptions = ApiRequ
     instance,
     request,
     get: <T>(path: string, options?: Options) => request<T>("GET", path, options as TOptions),
-    delete: <T>(path: string, options?: Options) => request<T>("DELETE", path, options as TOptions),
     post: <T>(path: string, body?: unknown, options?: Options) =>
       request<T>("POST", path, { ...options, body } as TOptions),
     put: <T>(path: string, body?: unknown, options?: Options) =>
       request<T>("PUT", path, { ...options, body } as TOptions),
-    patch: <T>(path: string, body?: unknown, options?: Options) =>
-      request<T>("PATCH", path, { ...options, body } as TOptions),
   };
 }
 

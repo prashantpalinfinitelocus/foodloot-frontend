@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { CloseIcon } from "@/components/icons";
+import { useSettleAfterKeyboard } from "@/hooks/use-settle-after-keyboard";
 import { cn } from "@/lib/utils/cn";
 
 import { DIALOG_SCALE, POPUP_ZOOM } from "./popup-scale";
@@ -34,6 +35,9 @@ export function Dialog({
   className,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+
+  // Before the effect that focuses the first field, so it notes where the page was without the keyboard.
+  useSettleAfterKeyboard(open);
 
   useEffect(() => {
     const dialog = ref.current;

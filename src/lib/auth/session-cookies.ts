@@ -25,20 +25,25 @@ function baseOptions(secure: boolean): SessionCookieOptions {
   return { httpOnly: true, sameSite: "lax", secure, path: "/" };
 }
 
-function expiryDate(iso: string, skewSeconds = 0): Date | undefined {
-  const time = Date.parse(iso);
-  return Number.isNaN(time) ? undefined : new Date(time - skewSeconds * 1000);
+/**
+ * True when an access token (a JWT) has expired or is about to, or cannot be read. The cookie itself no longer carries an
+ * expiry date (it ends with the browser), so the token's own `exp` says when to refresh. The signature is not checked
+ * here: the API does that on every call.
+ */
+export function accessTokenExpired(token: string, nowMs: number = Date.now(), skewSeconds: number = ACCESS_EXPIRY_SKEW_SECONDS): boolean {
+  try {
+    const payload = JSON.parse(atob((token.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/"))) as { exp?: unknown };
+    return typeof payload.exp !== "number" || payload.exp * 1000 - skewSeconds * 1000 <= nowMs;
+  } catch {
+    return true;
+  }
 }
 
 export function setSessionCookies(store: CookieWriter, session: AuthSession, secure: boolean): void {
-  store.set(SESSION_COOKIES.access, session.accessToken, {
-    ...baseOptions(secure),
-    expires: expiryDate(session.accessExpiresAt, ACCESS_EXPIRY_SKEW_SECONDS),
-  });
-  store.set(SESSION_COOKIES.refresh, session.refreshToken, {
-    ...baseOptions(secure),
-    expires: expiryDate(session.refreshExpiresAt),
-  });
+  // No expiry date: these are browser-session cookies, so closing the browser ends the login. The tokens themselves
+  // expire on the server (10 minutes for access, 15 minutes idle for refresh).
+  store.set(SESSION_COOKIES.access, session.accessToken, baseOptions(secure));
+  store.set(SESSION_COOKIES.refresh, session.refreshToken, baseOptions(secure));
   store.set(SESSION_COOKIES.hadSession, "1", { ...baseOptions(secure), maxAge: HAD_SESSION_MAX_AGE_SECONDS });
 }
 

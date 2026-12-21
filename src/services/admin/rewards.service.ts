@@ -116,5 +116,5 @@ export async function setPartnerLowStock(partner: AdminPartner, showLowStock: bo
  * `force` (`?force=true`) removes it together with its unclaimed vouchers.
  */
 export async function deleteReward(id: string, force = false): Promise<void> {
-  await adminApi.delete(ADMIN_API.reward(id), force ? { query: { force: "true" } } : undefined);
+  await adminApi.post(ADMIN_API.rewardDelete(id), undefined, force ? { query: { force: "true" } } : undefined);
 }

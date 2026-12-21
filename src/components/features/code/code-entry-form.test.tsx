@@ -71,6 +71,21 @@ async function submit(code = "7KQ29XLMA4") {
   await userEvent.click(screen.getByRole("button", { name: "Submit" }));
 }
 
+describe("CodeEntryForm editing", () => {
+  it("keeps the cursor where a letter was typed in the middle, even when the letter is cleaned up", async () => {
+    const user = userEvent.setup();
+    render(<CodeEntryForm headingId="h" />);
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Unique code" });
+    await user.type(input, "QIJSHH");
+
+    await user.type(input, "x", { initialSelectionStart: 2, initialSelectionEnd: 2 });
+    await act(async () => {});
+
+    expect(input).toHaveValue("QIXJSHH");
+    expect([input.selectionStart, input.selectionEnd]).toEqual([3, 3]);
+  });
+});
+
 describe("CodeEntryForm", () => {
   it("keeps Submit disabled until a code is typed", async () => {
     render(<CodeEntryForm headingId="h" />);

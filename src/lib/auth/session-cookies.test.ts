@@ -5,6 +5,7 @@ import { SESSION_COOKIES } from "@/constants/auth";
 
 import {
   clearSessionCookies,
+  accessTokenExpired,
   markSessionExpired,
   setSessionCookies,
   type CookieWriter,
@@ -27,15 +28,18 @@ const session = {
 };
 
 describe("session cookies", () => {
-  it("stores both tokens httpOnly, the access cookie expiring 30 s early, and marks the browser as signed in", () => {
+  it("stores both tokens httpOnly as browser-session cookies (no expiry date), and marks the browser as signed in", () => {
     const { cookies, writer } = jar();
     setSessionCookies(writer, session, true);
 
     const access = cookies.get(SESSION_COOKIES.access);
     expect(access?.value).toBe("access-1");
     expect(access?.options).toMatchObject({ httpOnly: true, sameSite: "lax", secure: true, path: "/" });
-    expect(access?.options.expires?.toISOString()).toBe("2026-12-02T10:14:30.000Z");
-    expect(cookies.get(SESSION_COOKIES.refresh)?.options.expires?.toISOString()).toBe("2027-01-01T00:00:00.000Z");
+    // No expires or maxAge: closing the browser ends the login. The tokens expire on the server.
+    expect(access?.options.expires).toBeUndefined();
+    expect(access?.options.maxAge).toBeUndefined();
+    expect(cookies.get(SESSION_COOKIES.refresh)?.options.expires).toBeUndefined();
+    expect(cookies.get(SESSION_COOKIES.refresh)?.options.maxAge).toBeUndefined();
     expect(cookies.get(SESSION_COOKIES.hadSession)?.value).toBe("1");
   });
 
@@ -53,5 +57,20 @@ describe("session cookies", () => {
     expect(cookies.get(SESSION_COOKIES.access)?.options.maxAge).toBe(0);
     expect(cookies.get(SESSION_COOKIES.refresh)?.options.maxAge).toBe(0);
     expect(cookies.get(SESSION_COOKIES.sessionExpired)?.value).toBe("1");
+  });
+
+  describe("accessTokenExpired", () => {
+    const jwt = (exp: number) => `h.${btoa(JSON.stringify({ exp })).replace(/=+$/, "")}.s`;
+    const now = Date.UTC(2026, 11, 2, 10, 0, 0);
+
+    it("is false while the token has more than the skew left, true inside it or after it", () => {
+      expect(accessTokenExpired(jwt(now / 1000 + 600), now)).toBe(false);
+      expect(accessTokenExpired(jwt(now / 1000 + 20), now)).toBe(true);
+      expect(accessTokenExpired(jwt(now / 1000 - 5), now)).toBe(true);
+    });
+
+    it("treats anything that is not a readable JWT as expired", () => {
+      for (const junk of ["", "abc", "a.b.c", "a..c", `h.${btoa("{}")}.s`]) expect(accessTokenExpired(junk, now)).toBe(true);
+    });
   });
 });

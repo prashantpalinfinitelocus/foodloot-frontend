@@ -108,6 +108,27 @@ describe("WalletScreen", () => {
     expect(screen.queryByText("Code entered")).not.toBeInTheDocument();
   });
 
+  it("brings the claimed rows in from the top down", async () => {
+    render(<WalletScreen />);
+    await userEvent.click(screen.getByRole("button", { name: "Claimed" }));
+
+    const rows = screen.getAllByRole("listitem");
+    expect(rows.every((row) => row.classList.contains("animate-wallet-drop"))).toBe(true);
+    const delays = rows.map((row) => parseInt(row.style.animationDelay, 10));
+    expect(delays[0]).toBe(0);
+    expect(delays[1]).toBeGreaterThan(0);
+  });
+
+  it("starts the other tab from its top, since the tabs stay in reach while the list scrolls", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    render(<WalletScreen />);
+    await userEvent.click(screen.getByRole("button", { name: "Progress" }));
+    expect(scrollTo).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Claimed" }));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+    scrollTo.mockRestore();
+  });
+
   it("titles a claimed line Partner · Offer from the win its reference ties to, and keeps the balance on the drums", async () => {
     state.wins = [{ id: "w1", ref: "REF-9", partnerId: "mcdonalds", title: "₹100 off" }];
     state.transactions = [{ ...tx("9", "spent", "Reward claimed", -600, "2026-11-10T10:00:00Z"), reference: "REF-9" }];

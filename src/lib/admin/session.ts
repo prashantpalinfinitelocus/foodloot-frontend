@@ -12,13 +12,13 @@ export async function readAdminToken(): Promise<string | undefined> {
 
 /** Stores the admin JWT in its own httpOnly cookie, scoped to /admin so it never travels with user-site requests. */
 export async function writeAdminToken(token: string, expiresAt: string): Promise<void> {
-  const expires = new Date(expiresAt);
+  // A browser-session cookie (no expiry date): closing the browser ends the admin login. The token itself lasts 30 minutes.
+  void expiresAt;
   (await cookies()).set(ADMIN_COOKIE, token, {
     httpOnly: true,
     sameSite: "strict",
     secure: serverEnv.secureCookies,
     path: "/admin",
-    expires: Number.isNaN(expires.getTime()) ? undefined : expires,
   });
 }
 

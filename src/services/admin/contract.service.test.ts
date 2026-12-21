@@ -129,7 +129,7 @@ describe("voucher feeds", () => {
       }),
       http.get(`${BACKEND_TEST_URL}/admin/voucher-feeds`, () => ok([feed])),
       http.post(`${BACKEND_TEST_URL}/admin/voucher-feeds/f1/sync`, () => ok({ ...feed, last_new_vouchers: 9 })),
-      http.delete(`${BACKEND_TEST_URL}/admin/voucher-feeds/f1`, () => new HttpResponse(null, { status: 204 })),
+      http.post(`${BACKEND_TEST_URL}/admin/voucher-feeds/f1/delete`, () => new HttpResponse(null, { status: 204 })),
     );
     const created = await createVoucherFeed({ partnerId: "p1", name: "Dom", url: "https://api.x/v", accessKey: "secret" });
     expect(body).toEqual({ partner_id: "p1", name: "Dom", url: "https://api.x/v", access_key: "secret" });
@@ -187,9 +187,9 @@ describe("pictures and deletes", () => {
       return ok(null);
     };
     server.use(
-      http.delete(`${BACKEND_TEST_URL}/admin/rewards/r1`, record),
-      http.delete(`${BACKEND_TEST_URL}/admin/coupon-batches/b1`, record),
-      http.delete(`${BACKEND_TEST_URL}/admin/partners/p1`, record),
+      http.post(`${BACKEND_TEST_URL}/admin/rewards/r1/delete`, record),
+      http.post(`${BACKEND_TEST_URL}/admin/coupon-batches/b1/delete`, record),
+      http.post(`${BACKEND_TEST_URL}/admin/partners/p1/delete`, record),
     );
     const { deleteReward } = await import("./rewards.service");
     const { deleteBatch } = await import("./vouchers.service");
@@ -198,7 +198,7 @@ describe("pictures and deletes", () => {
     await deleteReward("r1", true);
     await deleteBatch("b1");
     await deletePartner("p1");
-    expect(seen).toEqual(["DELETE /admin/rewards/r1", "DELETE /admin/rewards/r1?force=true", "DELETE /admin/coupon-batches/b1", "DELETE /admin/partners/p1"]);
+    expect(seen).toEqual(["POST /admin/rewards/r1/delete", "POST /admin/rewards/r1/delete?force=true", "POST /admin/coupon-batches/b1/delete", "POST /admin/partners/p1/delete"]);
   });
 
   it("creates and updates a partner with the picture link in logo_url", async () => {

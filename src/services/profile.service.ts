@@ -46,7 +46,7 @@ export async function updateProfile(input: ProfileInput, changes: ProfileChanges
 
   if (changes.details) {
     const body: UpdateProfileDto = { name: input.name, email: input.email };
-    saved = await backendApi.patch<UserDto>(API_ENDPOINTS.user.me, body);
+    saved = await backendApi.post<UserDto>(API_ENDPOINTS.user.updateMe, body);
   }
   if (changes.address) {
     saved = await backendApi.put<UserDto>(API_ENDPOINTS.user.address, toAddressDto(input));

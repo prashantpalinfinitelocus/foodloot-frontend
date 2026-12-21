@@ -43,7 +43,7 @@ RUN addgroup -S app && adduser -S app -G app
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
 COPY --from=build --chown=app:app /app/public ./public
-COPY --chown=app:app scripts/launcher.mjs scripts/waf-safe-proxy.mjs ./
+COPY --chown=app:app scripts/launcher.mjs scripts/waf-safe-proxy.mjs scripts/method-guard.mjs ./
 USER app
 EXPOSE 3000
 # The launcher runs server.js, behind the decoding proxy only when WAF_SAFE_PROXY=true.

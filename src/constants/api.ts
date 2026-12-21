@@ -1,6 +1,6 @@
 export const STRAPI_API_PREFIX = "/api";
 
-export const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
+export const HTTP_METHODS = ["GET", "POST", "PUT"] as const;
 
 export const CATALOGUE_SORTS = ["points_asc", "points_desc", "value_asc", "value_desc"] as const;
 
@@ -24,9 +24,11 @@ export const API_ENDPOINTS = {
   config: "/config",
   user: {
     me: "/me",
+    updateMe: "/me/update",
     onboarding: "/me/onboarding",
     address: "/me/address",
     devices: "/me/devices",
+    removeDevice: "/me/devices/remove",
     answers: "/me/answers",
   },
   code: {

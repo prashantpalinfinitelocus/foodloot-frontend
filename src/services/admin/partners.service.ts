@@ -37,5 +37,5 @@ export async function updatePartner(id: string, input: PartnerInput): Promise<Ad
 
 /** DELETE /admin/partners/:id answers 409 with a message while the partner still has rewards. */
 export async function deletePartner(id: string): Promise<void> {
-  await adminApi.delete(ADMIN_API.partner(id));
+  await adminApi.post(ADMIN_API.partnerDelete(id));
 }

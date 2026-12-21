@@ -74,7 +74,7 @@ export async function cancelBatch(id: string): Promise<AdminBatch> {
 
 /** DELETE /admin/coupon-batches/:id: only an unpublished batch can go; the backend answers 409 with a message otherwise. */
 export async function deleteBatch(id: string): Promise<void> {
-  await adminApi.delete(ADMIN_API.batch(id));
+  await adminApi.post(ADMIN_API.batchDelete(id));
 }
 
 export async function listVouchers(query: {

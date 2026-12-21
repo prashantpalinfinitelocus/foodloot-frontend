@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 
+import { LazyPullToRefresh } from "@/components/common/layout/lazy-pull-to-refresh";
 import { SessionExpiredScreen } from "@/components/features/auth/session-expired-screen";
 import { readAppSession } from "@/lib/auth/app-session";
 
@@ -11,7 +12,11 @@ import { SignedInApp } from "./signed-in-app";
  */
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const session = readAppSession(await cookies());
-  if (session === "expired") return <SessionExpiredScreen />;
-  if (session === "app") return <SignedInApp />;
-  return children;
+  return (
+    <>
+      {session === "expired" ? <SessionExpiredScreen /> : session === "app" ? <SignedInApp /> : children}
+      {/* Phones: pull down from the top of any screen to reload it. */}
+      <LazyPullToRefresh />
+    </>
+  );
 }
